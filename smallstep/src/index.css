@@ -1,0 +1,76 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR',
+    sans-serif;
+
+  --color-paper: #f8f7f4;
+  --color-card: #ffffff;
+  --color-ink: #1f2421;
+  --color-sage: #4f6f61;
+  --color-slate: #64706a;
+  --color-line: #e6e4df;
+  /* 세이지를 배경에 옅게 섞은 색. 선택됨·추천 표시에만 쓴다. */
+  --color-sage-soft: #edf1ee;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-sage);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * 화면 틀. 평소에는 100dvh를 쓰고, iOS에서 키보드가 올라오면
+ * useKeyboardInset이 실제로 보이는 영역의 크기와 위치로 바꾼다.
+ */
+.app-shell {
+  position: fixed;
+  inset-inline: 0;
+  top: var(--viewport-top, 0px);
+  height: var(--viewport-height, 100dvh);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

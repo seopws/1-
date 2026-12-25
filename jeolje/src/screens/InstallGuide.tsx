@@ -1,4 +1,4 @@
-import { EllipsisVertical, Share, SquarePlus } from 'lucide-react';
+import { Share, Smartphone, SquarePlus } from 'lucide-react';
 import { Button } from '@/components/ui';
 
 /** iPhone Safari 탭에서 열었을 때 먼저 보여준다. */
@@ -6,7 +6,7 @@ export function InstallGuide({ onContinue }: { onContinue: () => void }) {
   const steps = [
     { icon: <Share size={24} />, text: 'Safari 아래쪽의 공유 버튼을 누른다', sub: '버튼이 안 보이면 주소창 옆 더 보기 안에 있음' },
     { icon: <SquarePlus size={24} />, text: '‘홈 화면에 추가’를 고른다', sub: '이름은 ‘절제’ 그대로 두고 추가' },
-    { icon: <EllipsisVertical size={24} className="rotate-90" />, text: '홈 화면의 ‘절제’ 아이콘으로 연다', sub: '주소창 없이 앱처럼 열리고 인터넷 없이도 기록됨' },
+    { icon: <Smartphone size={24} />, text: '홈 화면의 ‘절제’ 아이콘으로 연다', sub: '주소창 없이 앱처럼 열리고 인터넷 없이도 기록됨' },
   ];
   return (
     <main className="pt-safe pb-safe mx-auto flex min-h-dvh max-w-[430px] flex-col px-6">

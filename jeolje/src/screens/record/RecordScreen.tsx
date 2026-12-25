@@ -1,10 +1,12 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { DailyInputs } from '@/components/DailyInputs';
 import { IconButton, ScreenTitle, Segmented, Sheet } from '@/components/ui';
-import { addDays, fmtShort, lastDayOfMonth, weekday } from '@/domain/date';
+import { addDays, diffDays, fmtShort, lastDayOfMonth, weekday } from '@/domain/date';
 import { finished } from '@/domain/training';
 import { useApp } from '@/state/app';
 import { go } from '@/state/router';
+import { SkinPanel } from '../skin/SkinPanel';
 import { DietPanel } from './DietPanel';
 import { WorkoutPanel } from './WorkoutPanel';
 
@@ -28,9 +30,11 @@ export function RecordScreen({ area }: { area?: string }) {
           <button type="button" className="min-h-12 px-4 text-base font-semibold" onClick={() => setCal(true)}>{date === today ? `오늘, ${fmtShort(date)}` : fmtShort(date)}</button>
           <IconButton label="다음 날" disabled={date >= today} onClick={() => pick(addDays(date, 1))}><ChevronRight size={22} /></IconButton>
         </div>
+        <div className="mt-1"><DailyInputs key={date} date={date} editable={date <= today && diffDays(date, today) <= 2} /></div>
       </div>
       {cur === 'workout' && <WorkoutPanel key={date} date={date} />}
       {cur === 'diet' && <DietPanel key={date} date={date} />}
+      {cur === 'skin' && <SkinPanel key={date} date={date} />}
       <Sheet open={cal} title="월간 달력" onClose={() => setCal(false)}><Calendar date={date} onPick={(d) => { pick(d); setCal(false); }} /></Sheet>
     </>
   );

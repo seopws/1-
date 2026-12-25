@@ -58,6 +58,8 @@ export const getProfile = async () => (await db.kv.get('profile'))?.value as Pro
 export const getSettings = async () => ({ ...DEFAULT_SETTINGS, ...((await db.kv.get('settings'))?.value as AppSettings | undefined) });
 
 export const useRows = <T extends TableName>(t: T): Rows[T][] | undefined => useLiveQuery(() => tableOf(t).toArray(), [t]);
+/** 사진 본문을 읽지 않고 목록만 볼 때 쓴다. */
+export const useKeys = (t: TableName): string[] | undefined => useLiveQuery(async () => (await tableOf(t).toCollection().primaryKeys()) as string[], [t]);
 /** undefined: 읽는 중, null: 없음 */
 export const useProfile = () => useLiveQuery(async () => (await getProfile()) ?? null, []);
 export const useSettings = () => useLiveQuery(getSettings, []);
@@ -77,6 +79,12 @@ export async function patchRow<T extends TableName>(t: T, key: string, fn: (row:
     const next = cur && fn(cur);
     if (next) await tableOf(t).put({ ...next, updatedAt: isoLocal() });
     return next;
+  });
+}
+/** 행이 없으면 blank에서 시작해 고친다. */
+export async function upsertRow<T extends TableName>(t: T, key: string, blank: Rows[T], fn: (row: Rows[T]) => Rows[T]): Promise<void> {
+  await db.transaction('rw', db.table(t), async () => {
+    await tableOf(t).put({ ...fn((await tableOf(t).get(key)) ?? blank), updatedAt: isoLocal() });
   });
 }
 /** 삭제하고 되돌리기 함수를 돌려준다. */

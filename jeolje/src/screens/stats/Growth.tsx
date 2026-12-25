@@ -6,6 +6,7 @@ import { testSeries } from '@/domain/forecast';
 import { gaugeSeries } from '@/domain/gauge';
 import { phaseAt } from '@/domain/roadmap';
 import { volumeSeries } from '@/domain/stats';
+import { counted } from '@/domain/skin';
 import { finished, oneRmSeries } from '@/domain/training';
 import { bodyKgAt, useCalc, useForecasts } from '@/state/derived';
 
@@ -37,7 +38,7 @@ export function Growth({ range }: { range: [string, string] }) {
   const n = (v: number) => (body ? Math.round(v) : Math.round(v * 2) / 2);
 
   const gauge = useMemo(() => (d.today < d.start ? [] : gaugeSeries(d, d.start, d.today).slice(-31).map((g) => ({ date: g.date, value: g.close }))), [d]);
-  const lesions = useMemo(() => d.skinLogs.map((s) => ({ date: s.date, value: s.lesionCount })), [d.skinLogs]);
+  const lesions = useMemo(() => counted(d.skinLogs).map((s) => ({ date: s.date, value: s.lesionCount })), [d.skinLogs]);
   return (
     <Section title="성장">
       <label className="block"><span className="sr-only">종목</span>

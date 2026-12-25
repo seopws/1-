@@ -237,6 +237,10 @@ export interface SkinLog {
   newProductIds: string[];
   redFlags: string[];
   emergencyTriggered?: boolean;
+  /** 추가: 위험 신호만 먼저 체크해 트러블 수가 아직 없는 기록. 평균에서 뺀다. */
+  uncounted?: boolean;
+  /** 추가: 위험 신호를 마지막으로 체크한 시각. 다른 항목을 고쳐도 끈 배너가 다시 뜨지 않게 한다. */
+  flaggedAt?: string;
   updatedAt: string;
 }
 

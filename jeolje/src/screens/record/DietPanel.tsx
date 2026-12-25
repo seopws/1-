@@ -5,7 +5,7 @@ import { Button, Empty, Notice, Progress, Row, Section, Sheet } from '@/componen
 import { PROTEIN_FIXES } from '@/data/foods';
 import { patchDaily, save, saveMany } from '@/db/storage';
 import { foodImpact } from '@/domain/body';
-import { addDays, mondayOf } from '@/domain/date';
+import { addDays, diffDays, mondayOf } from '@/domain/date';
 import { dietPlan, EATING_OUT, proteinGap, slotPlan, sumIntake } from '@/domain/nutrition';
 import { phaseAt } from '@/domain/roadmap';
 import { useCalc } from '@/state/derived';
@@ -23,6 +23,8 @@ export function DietPanel({ date }: { date: string }) {
   const phase = phaseAt(d.phases, date);
   if (!phase) return <Section><Empty>{date < d.phases[0].startDate ? '계획이 시작되기 전' : '계획이 끝난 뒤'}</Empty></Section>;
   if (date > d.today) return <Section><Empty>아직 오지 않은 날</Empty></Section>;
+  // 지난 기록은 이틀 전까지만 고칠 수 있다.
+  const editable = diffDays(date, d.today) <= 2;
   const plan = dietPlan(phase, date);
   const sum = sumIntake(logs);
   const slots = slotPlan(plan);
@@ -52,7 +54,7 @@ export function DietPanel({ date }: { date: string }) {
           ))}
         </dl>
       </Section>
-      <Section title="끼니" action={empty.length > 1 ? <button type="button" className="min-h-11 text-[15px] font-semibold text-accent" onClick={() => void saveMany('foodLogs', empty.map(planLog)).then(() => toast('빈 끼니를 계획대로 기록함'))}>모두 계획대로</button> : undefined}>
+      <Section title="끼니" action={editable && empty.length > 1 ? <button type="button" className="min-h-11 text-[15px] font-semibold text-accent" onClick={() => void saveMany('foodLogs', empty.map(planLog)).then(() => toast('빈 끼니를 계획대로 기록함'))}>모두 계획대로</button> : undefined}>
         {slots.map((s) => {
           const mine = logs.filter((l) => l.slot === s.id);
           const m = sumIntake(mine);
@@ -63,10 +65,10 @@ export function DietPanel({ date }: { date: string }) {
                   <p className="font-semibold">{s.label}</p>
                   <p className="num text-sm text-sub">{mine.length ? `${m.kcal.toLocaleString()}kcal, 단백질 ${Math.round(m.proteinG)}g${m.missing.protein ? ' (일부 미입력)' : ''}` : `목표 ${s.kcal.toLocaleString()}kcal, 단백질 ${s.proteinG}g`}</p>
                 </div>
-                {!mine.length && <Button onClick={() => void save('foodLogs', planLog(s))}><Check size={18} />계획대로</Button>}
-                <Button aria-label={`${s.label} 메뉴 고르기`} className="!px-3" onClick={() => setTarget({ date, kind: 'planned', slot: s.id })}><Plus size={20} /></Button>
+                {editable && !mine.length && <Button onClick={() => void save('foodLogs', planLog(s))}><Check size={18} />계획대로</Button>}
+                {editable && <Button aria-label={`${s.label} 메뉴 고르기`} className="!px-3" onClick={() => setTarget({ date, kind: 'planned', slot: s.id })}><Plus size={20} /></Button>}
               </div>
-              {mine.map((l) => <LogRow key={l.id} log={l} onClick={() => setEditing(l)} />)}
+              {mine.map((l) => <LogRow key={l.id} log={l} onClick={editable ? () => setEditing(l) : undefined} />)}
             </div>
           );
         })}
@@ -75,20 +77,20 @@ export function DietPanel({ date }: { date: string }) {
           {out ? `. 이번 주 외식·배달 ${out}회, 기본 3회` : ''}
         </p>
       </Section>
-      {fix && (
+      {fix && editable && (
         <Section className="!pt-0">
           <Notice action={<Button onClick={() => void addFood({ date, kind: 'extra' }, fix, 1).then(() => toast(`${fix.name} 기록함`))}><Plus size={18} />{fix.name}</Button>}>단백질이 {gap}g 모자람. {fix.name} 하나면 {fix.proteinG}g 보충</Notice>
         </Section>
       )}
       <Section title="추가 음식">
-        {extra.map((l) => <LogRow key={l.id} log={l} onClick={() => setEditing(l)} impact />)}
-        <Button variant="primary" className="mt-3 min-h-14 w-full text-lg" onClick={() => setTarget({ date, kind: 'extra' })}><Plus size={20} />음식 추가</Button>
+        {extra.map((l) => <LogRow key={l.id} log={l} onClick={editable ? () => setEditing(l) : undefined} impact />)}
+        {editable ? <Button variant="primary" className="mt-3 min-h-14 w-full text-lg" onClick={() => setTarget({ date, kind: 'extra' })}><Plus size={20} />음식 추가</Button> : <p className="text-[15px] text-sub">{extra.length ? '' : '추가한 음식이 없음. '}기록은 이틀 전까지 고칠 수 있음</p>}
         {extra.length > 0 && <p className="num mt-3 text-sm text-sub">{sentence && `${sentence}. `}짠 음식은 붓기 때문에 체중이 잠깐 늘어 보일 수 있음</p>}
       </Section>
       <Section title="채소·과일·물">
         <div className="grid grid-cols-3 gap-2">
           {CHECKS.map(([k, label]) => (
-            <button key={k} type="button" aria-pressed={!!day?.[k]} onClick={() => void patchDaily(date, (x) => ({ [k]: !x[k] }))}
+            <button key={k} type="button" disabled={!editable} aria-pressed={!!day?.[k]} onClick={() => void patchDaily(date, (x) => ({ [k]: !x[k] }))}
               className={`flex min-h-14 items-center justify-center gap-2 rounded-xl font-semibold ${day?.[k] ? 'bg-raised' : 'bg-panel text-sub'}`}>
               {day?.[k] && <Check size={18} className="text-accent" aria-hidden />}{label}
             </button>
@@ -105,7 +107,7 @@ const AVOID: Record<string, RegExp> = { 'preset-whey': /우유|유제품|유청|
 const pickFix = (foods: ReturnType<typeof useCalc>['foods'], allergies: string[]) =>
   PROTEIN_FIXES.filter((id) => !allergies.some((a) => AVOID[id]?.test(a))).map((id) => foods.find((f) => f.id === id)).find((f) => f);
 
-function LogRow({ log, onClick, impact }: { log: FoodLog; onClick: () => void; impact?: boolean }) {
+function LogRow({ log, onClick, impact }: { log: FoodLog; onClick?: () => void; impact?: boolean }) {
   return (
     <Row className="!min-h-12 !border-0 !py-1.5" onClick={onClick}
       title={<>{log.name}{log.servings !== 1 && <span className="num text-sub"> {Math.round(log.servings * 100) / 100}인분</span>}</>}

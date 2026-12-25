@@ -1,5 +1,5 @@
 import { ChevronDown, Plus } from 'lucide-react';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react';
 import { TrendChart, type Series } from '@/components/TrendChart';
 import { Button, Row, ScreenTitle, Section, Segmented } from '@/components/ui';
 import { MUSCLE_KO, MUSCLE_ORDER } from '@/data/muscles';
@@ -16,6 +16,8 @@ import { startWeight, useCalc } from '@/state/derived';
 import { Growth } from './Growth';
 import { lastText, MeasureSheet, type MeasureKind } from './Measure';
 import { SetsPanel } from './SetsPanel';
+
+const BodyViewer = lazy(() => import('./BodyViewer'));
 
 type Mode = 'body' | 'fatigue';
 export const fmtKg = (g: number) => {
@@ -106,6 +108,7 @@ export default function StatsScreen() {
       )}
 
       <div className="px-5 pt-5"><Segmented label="보기" value={mode} onChange={setMode} options={[{ value: 'body', label: '몸 변화' }, { value: 'fatigue', label: '피로도' }]} /></div>
+      <Suspense fallback={<div className="mt-4 h-[52dvh] min-h-[340px]" />}><BodyViewer mode={mode} day={day} fatigue={fatigue} sets7={sets7} /></Suspense>
       <div className="px-5 pt-4 text-center">
         {mode === 'body' ? (
           <>

@@ -5,6 +5,7 @@ import { addDays, fmtShort, lastDayOfMonth, weekday } from '@/domain/date';
 import { finished } from '@/domain/training';
 import { useApp } from '@/state/app';
 import { go } from '@/state/router';
+import { DietPanel } from './DietPanel';
 import { WorkoutPanel } from './WorkoutPanel';
 
 type Area = 'workout' | 'diet' | 'skin';
@@ -29,6 +30,7 @@ export function RecordScreen({ area }: { area?: string }) {
         </div>
       </div>
       {cur === 'workout' && <WorkoutPanel key={date} date={date} />}
+      {cur === 'diet' && <DietPanel key={date} date={date} />}
       <Sheet open={cal} title="월간 달력" onClose={() => setCal(false)}><Calendar date={date} onPick={(d) => { pick(d); setCal(false); }} /></Sheet>
     </>
   );

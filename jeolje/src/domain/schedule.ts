@@ -9,6 +9,8 @@ import {
 } from './training';
 
 export interface TrainingData extends BaseData {
+  /** 지나간 주만 쉰 주로 세기 위한 기준일. 없으면 계산하는 날짜를 기준으로 본다. */
+  today?: string;
   profile: Profile; settings: AppSettings; cycles: Cycle[]; dailyBy: Map<string, DailyLog>; pauses: PausePeriod[]; exerciseBy: Map<string, Exercise>;
 }
 
@@ -22,7 +24,7 @@ const REQUIRED: Record<Phase['kind'], number> = { vacation: 0, transition: 3, se
 
 export interface WeekContext { phase: Phase; calWeek: number; week: number; plan: WeekPlan; types: string[]; repeated: number }
 /** 달력 주차와 실제 처방 주차. 통째로 쉰 주가 있으면 하던 주차를 이어서 한다. 시험·측정 주는 달력을 따른다. */
-export function weekContext(d: Pick<TrainingData, 'phases' | 'cycles' | 'workouts'>, date: string): WeekContext | null {
+export function weekContext(d: Pick<TrainingData, 'phases' | 'cycles' | 'workouts' | 'today'>, date: string): WeekContext | null {
   const phase = phaseAt(d.phases, date);
   if (!phase) return null;
   const plans = weekPlans(phase, d.cycles);
@@ -31,6 +33,7 @@ export function weekContext(d: Pick<TrainingData, 'phases' | 'cycles' | 'workout
   let shift = 0;
   for (let i = 0; i < calWeek; i++) {
     const s = addDays(phase.startDate, i * 7);
+    if (d.today && addDays(s, 6) >= d.today) break;
     if (!d.workouts.some((w) => finished(w) && w.exercises.length && w.date >= s && w.date < addDays(s, 7))) shift++;
   }
   const cal = plans[calWeek];
@@ -177,7 +180,7 @@ export function buildSession(d: TrainingData, date: string, routineId: string): 
   const pullMax = pullupMaxAt(d, date);
   const notes: string[] = [];
   if (factor < 1) notes.push('2주 넘게 쉬어서 기준값의 90%로 계산함');
-  if (ctx?.repeated) notes.push(`쉰 주가 있어 ${week + 1}주차 처방을 이어서 함`);
+  if (ctx?.repeated) notes.push(`운동하지 않은 주가 있어 ${week + 1}주차 처방을 이어서 함`);
   let items: RoutineItem[] = routineItems(routineId, d.settings.routineOverrides).filter((it) => !it.fromWeek || (ctx?.phase.kind === 'vacation' && week + 1 >= it.fromWeek));
   if (type === 'exam') items = items.slice(0, 3);
   const all = [...d.exerciseBy.values()];

@@ -95,3 +95,12 @@ export function avgWeight7(weights: Map<string, number>, date: string, addDays: 
 }
 
 export const isSunday = (d: string) => weekday(d) === 6;
+
+export const EATING_OUT = ['preset-hoedeopbap', 'preset-gukbap', 'preset-jeyuk', 'preset-fried-chicken'];
+/** 저녁까지 기록했는데 단백질이 20g 넘게 모자라면 그 양을 돌려준다. 남은 간식은 계획대로 먹는 것으로 본다. */
+export function proteinGap(logs: FoodLog[], plan: DietPlan): number {
+  if (!logs.some((l) => l.slot === 'dinner')) return 0;
+  const snack = slotPlan(plan).find((s) => s.id === 'snack')!;
+  const left = plan.proteinG - sumIntake(logs).proteinG - (logs.some((l) => l.slot === 'snack') ? 0 : snack.proteinG);
+  return left > 20 ? Math.round(left) : 0;
+}

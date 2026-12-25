@@ -96,7 +96,8 @@ export function replayBase(d: BaseData, date: string): BaseReplay {
       }
       if (!delta) continue;
       const review = reviewBy.get(wk);
-      const status = wk === lastMonday ? 'open' : review ? (review.approved ? 'approved' : 'held') : delta < 0 ? 'auto' : 'pending';
+      const holds = review?.adjustments.holdLifts as Lift[] | undefined;
+      const status = wk === lastMonday ? 'open' : review ? ((holds ? !holds.includes(lift) : review.approved) ? 'approved' : 'held') : delta < 0 ? 'auto' : 'pending';
       out.adjusts.push({ weekStart: wk, lift, delta, reason, status });
       if (status === 'approved' || status === 'auto') set(end, base + delta);
     }

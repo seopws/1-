@@ -38,21 +38,27 @@ export function SetsPanel() {
       {s && (
         <>
           <p className="num mt-4 text-[15px] text-sub">{md(s.from)}~{md(s.to)} 직접 세트 {s.doneTotal}{s.planTotal ? ` / 계획 ${s.planTotal}` : ''}</p>
-          <ul className="mt-2">
-            {MUSCLE_ORDER.filter((m) => s.plan[m]?.direct || s.done[m]?.direct).map((m) => {
-              const done = s.done[m]?.direct ?? 0; const plan = s.plan[m]?.direct ?? 0;
-              return (
-                <li key={m} className="num grid grid-cols-[5.5rem_1fr_4rem] items-center gap-3 py-2">
-                  <span>{MUSCLE_KO[m]}</span>
-                  <span className="h-2 overflow-hidden rounded-r bg-line"><span className="block h-full rounded-r bg-accent" style={{ width: `${plan ? Math.min(100, (done / plan) * 100) : 100}%` }} /></span>
-                  <span className="text-right"><b>{done}</b><span className="text-sm text-sub"> / {plan}</span></span>
-                </li>
-              );
-            })}
-          </ul>
+          <SetBars s={s} />
         </>
       )}
     </Section>
+  );
+}
+
+export function SetBars({ s }: { s: SetSummary }) {
+  return (
+    <ul className="mt-2">
+      {MUSCLE_ORDER.filter((m) => s.plan[m]?.direct || s.done[m]?.direct).map((m) => {
+        const done = s.done[m]?.direct ?? 0; const plan = s.plan[m]?.direct ?? 0;
+        return (
+          <li key={m} className="num grid grid-cols-[5.5rem_1fr_4.5rem] items-center gap-3 py-2">
+            <span>{MUSCLE_KO[m]}</span>
+            <span className="h-2 overflow-hidden rounded-r bg-line"><span className="block h-full rounded-r bg-accent" style={{ width: `${plan ? Math.min(100, (done / plan) * 100) : 100}%` }} /></span>
+            <span className="text-right"><b>{done}</b><span className="text-sm text-sub"> / {plan}</span></span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

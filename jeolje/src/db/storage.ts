@@ -87,6 +87,26 @@ export async function upsertRow<T extends TableName>(t: T, key: string, blank: R
     await tableOf(t).put({ ...fn((await tableOf(t).get(key)) ?? blank), updatedAt: isoLocal() });
   });
 }
+/** 주간 점검 결과를 한 번에 저장한다. 되돌리기 함수를 돌려준다. */
+export async function applyReview(x: { reviews: WeeklyReview[]; phases: Phase[]; offset?: { from: string; kcal: number } }): Promise<() => Promise<void>> {
+  const now = isoLocal();
+  const old = { phases: await tableOf('phases').bulkGet(x.phases.map((p) => p.id)), profile: await getProfile() };
+  await db.transaction('rw', db.table('reviews'), db.table('phases'), db.kv, async () => {
+    await tableOf('reviews').bulkPut(x.reviews.map((r) => ({ ...r, updatedAt: now })));
+    await tableOf('phases').bulkPut(x.phases.map((p) => ({ ...p, updatedAt: now })));
+    if (x.offset && old.profile) {
+      const value: Profile = { ...old.profile, maintenanceOffsetKcal: x.offset.kcal, offsetHistory: [...(old.profile.offsetHistory ?? []).filter((h) => h.from !== x.offset!.from), x.offset], updatedAt: now };
+      await db.kv.put({ key: 'profile', value, updatedAt: now });
+    }
+  });
+  return async () => {
+    await db.transaction('rw', db.table('reviews'), db.table('phases'), db.kv, async () => {
+      await tableOf('reviews').bulkDelete(x.reviews.map((r) => r.id));
+      await tableOf('phases').bulkPut(old.phases.filter((p): p is Phase => !!p));
+      if (x.offset && old.profile) await db.kv.put({ key: 'profile', value: old.profile, updatedAt: isoLocal() });
+    });
+  };
+}
 /** 삭제하고 되돌리기 함수를 돌려준다. */
 export async function remove<T extends TableName>(t: T, key: string): Promise<() => Promise<void>> {
   const old = await tableOf(t).get(key);

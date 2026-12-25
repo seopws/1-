@@ -11,12 +11,14 @@ import { bodySeries, muscleIfDone } from '@/domain/body';
 import { addDays, datesBetween, diffDays, fmtShort, logicalDate, mondayOf } from '@/domain/date';
 import { DAILY_DROP, easiest, gaugeSeries, gaugeState, tomorrow, type TaskId } from '@/domain/gauge';
 import { dietPlan, slotPlan, sumIntake } from '@/domain/nutrition';
+import { dueReport } from '@/domain/report';
 import { phaseAt, weekIndexOf } from '@/domain/roadmap';
 import { buildSession, dayPlan, doneOn } from '@/domain/schedule';
 import { isPhotoDay } from '@/domain/skin';
 import { useCalc } from '@/state/derived';
 import { makeLog, type Target } from '@/state/food';
 import { currentPause, endPause, pauseUntil, startPause } from '@/state/pause';
+import { useReviewWeek } from '@/state/review';
 import { go } from '@/state/router';
 import { activeWorkout, startWorkout } from '@/state/workout';
 import { FoodSheet, signed } from '../food/FoodSheet';
@@ -27,7 +29,7 @@ export function Home() {
   const d = useCalc();
   const phase = phaseAt(d.phases, d.today);
   if (d.today < d.phases[0].startDate) return <Before />;
-  if (!phase) return <><ScreenTitle title="홈" sub={fmtShort(d.today)} /><Section><Notice action={<Button onClick={() => go('stats')}>1년 변화 보기</Button>}>14개월 계획을 모두 마침. 이어서 하려면 메뉴의 로드맵에서 구간을 늘리기</Notice></Section></>;
+  if (!phase) return <><ScreenTitle title="홈" sub={fmtShort(d.today)} /><Due /><Section><Notice action={<Button onClick={() => go('stats')}>1년 변화 보기</Button>}>14개월 계획을 모두 마침. 이어서 하려면 메뉴의 로드맵에서 구간을 늘리기</Notice></Section></>;
   return <Active key={d.today} />;
 }
 
@@ -54,6 +56,7 @@ function Active() {
       <ScreenTitle title={fmtShort(today)} sub={<span className="num">{phase.name} {week + 1}주차 / {phase.weeks}주{plan.ctx?.plan.label ? `, ${plan.ctx.plan.label}` : ''}</span>}
         right={<IconButton label={pause ? '멈춤 끝내기' : '멈춤'} className={pause ? 'text-accent' : 'text-sub'} onClick={() => setPausing(true)}>{pause ? <Play size={22} /> : <Pause size={22} />}</IconButton>} />
       <SafetyBanner className="px-5 pt-3" />
+      <Due />
       <Gauge day={day} ahead={ahead} paused={!!pause} />
       {pause && <Section className="!py-2"><Notice action={<Button onClick={() => void endPause(pause, today).then(() => toast('다시 시작함'))}><Play size={18} />다시 시작</Button>}>{pause.reason === 'sick' ? '아파서' : '부상으로'} 멈춤 중. {fmtShort(pauseUntil(pause))}까지 점수와 주차가 그대로 있음. 몸이 나으면 언제든 다시 시작</Notice></Section>}
       {easy && <Easiest id={easy} onDo={act[easy]} />}
@@ -69,6 +72,27 @@ function Active() {
       <PauseSheet open={pausing} onClose={() => setPausing(false)} />
       {settings.lastSeenGauge?.date !== today || settings.lastSeenGauge.value !== day.close ? <Seen date={today} value={day.close} /> : null}
     </>
+  );
+}
+/** 주간 점검과 월간 리포트 알림 */
+function Due() {
+  const d = useCalc();
+  const week = useReviewWeek();
+  const ym = dueReport(d.start, d.today, d.settings.reportSeen);
+  if (!week && !ym) return null;
+  return (
+    <div className="space-y-2 px-5 pt-3">
+      {week && (
+        <button type="button" onClick={() => go('home/review')} className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-accent px-4 py-3 text-left text-black active:opacity-80">
+          <span className="flex-1"><span className="block text-lg font-bold">주간 점검</span><span className="num block text-[15px]">{fmtShort(week)}~{fmtShort(addDays(week, 6))}, 다음 주 조정 확인</span></span><ChevronRight size={22} aria-hidden />
+        </button>
+      )}
+      {ym && (
+        <button type="button" onClick={() => go(`stats/report/${ym}`)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-panel px-4 py-3 text-left active:opacity-60">
+          <span className="num flex-1 font-semibold">{Number(ym.slice(5))}월 리포트가 나옴</span><ChevronRight size={20} className="text-sub" aria-hidden />
+        </button>
+      )}
+    </div>
   );
 }
 /** 마지막으로 본 점수를 남겨 다음에 열 때 내려간 만큼을 보여준다. */

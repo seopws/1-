@@ -51,7 +51,7 @@ export function shiftPhases(phases: Phase[], id: string, change: { startDate?: s
   const tailDelta = startDelta + (weeks - target.weeks) * 7;
   const move = (p: Phase, days: number): Phase => ({
     ...p, startDate: addDays(p.startDate, days), examWeeks: p.examWeeks.map((d) => addDays(d, days)),
-    baseEvents: p.baseEvents,
+    earlyDeloads: p.earlyDeloads?.map((d) => addDays(d, days)), baseEvents: p.baseEvents,
   });
   return list.map((p, k) => (k < i ? p : k === i ? { ...move(p, startDelta), weeks } : move(p, tailDelta)));
 }
@@ -86,8 +86,22 @@ const CYCLE: Record<Cycle['kind'], WeekPlan[]> = {
   final: [w(77.5, 4, 5, 3), w(82.5, 4, 3, 3), deload(65, 'exam'), TEST],
 };
 
+/** 앞당긴 회복 주. 같은 주기에 남은 회복 주가 있으면 자리를 바꾸고, 없으면 그 주만 회복 주로 바꾼다. */
+function pullDeloads(phase: Phase, plans: WeekPlan[]): WeekPlan[] {
+  const out = [...plans];
+  for (const d of phase.earlyDeloads ?? []) {
+    const i = weekIndexOf(phase, d);
+    if (out[i]?.type !== 'normal') continue;
+    const j = out.findIndex((p, k) => k > i && p.type === 'deload' && p.cycle === out[i].cycle && (phase.kind === 'vacation' || k - i < 4));
+    if (j > 0) [out[i], out[j]] = [out[j], out[i]];
+    else out[i] = { ...deload(phase.kind === 'vacation' ? 70 : 65), cycle: out[i].cycle };
+  }
+  return out;
+}
+
 /** 구간 전체의 주차별 메인 처방. 시험 주는 그 주기의 회복 주와 자리를 바꾼다. */
-export function weekPlans(phase: Phase, cycles: Cycle[] = buildCycles(phase)): WeekPlan[] {
+export const weekPlans = (phase: Phase, cycles: Cycle[] = buildCycles(phase)): WeekPlan[] => pullDeloads(phase, basePlans(phase, cycles));
+function basePlans(phase: Phase, cycles: Cycle[]): WeekPlan[] {
   const n = phase.weeks;
   if (phase.kind === 'transition' || phase.kind === 'rest') return Array.from({ length: n }, () => LIGHT);
   if (phase.kind === 'vacation') {

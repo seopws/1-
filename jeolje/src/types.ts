@@ -44,6 +44,8 @@ export interface Phase {
   updatedAt: string;
   /** 추가: 메뉴에서 기준값을 직접 고친 기록 */
   baseEvents?: { date: string; squat?: number; bench?: number }[];
+  /** 추가: 주간 점검에서 앞당기기로 한 회복 주의 월요일 */
+  earlyDeloads?: string[];
   /** 추가: 구간 시작 시점의 체중으로 유지 칼로리를 다시 계산했는지 */
   snapshotAt?: string;
 }
@@ -283,6 +285,7 @@ export interface WeeklyReview {
   id: string;
   weekStartDate: string;
   approved: boolean;
+  /** 구체적인 모양은 domain/review.ts의 Adjustments */
   adjustments: Record<string, unknown>;
   createdAt: string;
 }
@@ -302,6 +305,8 @@ export interface AppSettings {
   rest?: { startedAt: string; seconds: number; label: string };
   lastSeenGauge?: { date: string; value: number };
   prepDone?: string[];
+  /** 마지막으로 열어 본 월간 리포트(YYYY-MM) */
+  reportSeen?: string;
   clinicVisitDate?: string;
 }
 

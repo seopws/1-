@@ -13,6 +13,7 @@ import { phaseAt } from '@/domain/roadmap';
 import { chartRange, tapeFat } from '@/domain/stats';
 import { finished, muscleSets, stimulus } from '@/domain/training';
 import { startWeight, useCalc } from '@/state/derived';
+import { go } from '@/state/router';
 import { Growth } from './Growth';
 import { lastText, MeasureSheet, type MeasureKind } from './Measure';
 import { SetsPanel } from './SetsPanel';
@@ -92,7 +93,7 @@ export default function StatsScreen() {
 
   return (
     <>
-      <ScreenTitle title="통계" sub={mode === 'body' ? '몸 변화' : '근육 피로도'} />
+      <ScreenTitle title="통계" sub={mode === 'body' ? '몸 변화' : '근육 피로도'} right={d.today >= d.start ? <Button variant="ghost" className="!px-0 !text-sub" onClick={() => go('stats/report')}>월간 리포트</Button> : undefined} />
       {mode === 'body' ? (
         <dl className="num grid grid-cols-2 gap-4 px-5 pt-3">
           {([['예상 근육', day?.total.muscleG ?? 0, real('lean')], ['예상 체지방', day?.total.fatG ?? 0, real('fat')]] as const).map(([k, g, r]) => (

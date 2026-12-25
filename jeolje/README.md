@@ -24,7 +24,16 @@ npm run e2e
 
 ## 무료 배포
 
-정적 파일만 올리면 된다. 서비스 워커와 카메라 때문에 HTTPS가 필요하며 아래 두 곳은 기본으로 제공한다. 앱에는 개인 기록이 들어 있지 않아 주소를 아는 사람이 열어도 빈 앱만 보인다.
+정적 파일만 올리면 된다. 서비스 워커와 카메라 때문에 HTTPS가 필요하며 아래 세 곳은 기본으로 제공한다. 앱에는 개인 기록이 들어 있지 않아 주소를 아는 사람이 열어도 빈 앱만 보인다.
+
+### GitHub Pages (지금 쓰는 방법)
+
+주소는 `https://seopws.github.io/1-/`이다. 빌드한 파일만 `gh-pages` 브랜치에 올린다.
+
+1. 처음 한 번: 저장소 Settings → Pages → Source를 `Deploy from a branch`, 브랜치를 `gh-pages`, 폴더를 `/ (root)`로 저장
+2. 고친 뒤 다시 올릴 때: `npm run publish:pages`(빌드하고 `gh-pages`에 푸시, bash 필요)
+
+저장소 이름을 바꾸면 주소도 바뀐다. `vite.config.ts`의 `/1-/`를 새 이름으로 고친다. 올리기 전에 확인하려면 `npm run build:pages && npm run preview:pages`를 쓴다.
 
 ### Cloudflare Pages
 
@@ -37,7 +46,7 @@ npm run e2e
 
 ### Vercel
 
-1. Add New → Project → GitHub 저장소 선택
+1. Add New → Project → GitHub 저장소 선택. 기본 브랜치를 읽으므로 `jeolje/` 폴더가 먼저 `main`에 합쳐져 있어야 한다.
 2. Root Directory를 `jeolje`로 바꾼다. 나머지는 `vercel.json`이 정한다.
 
 새 버전을 올리면 앱 위쪽에 '새 버전이 있음'이 뜬다. '적용'을 눌러야 바뀌므로 운동 중에 저절로 새로고침되지 않는다.

@@ -11,7 +11,7 @@ export function InstallGuide({ onContinue }: { onContinue: () => void }) {
   return (
     <main className="pt-safe pb-safe mx-auto flex min-h-dvh max-w-[430px] flex-col px-6">
       <div className="flex-1 pt-10">
-        <img src="/icons/icon-192.png" alt="" className="size-16 rounded-2xl border border-line" />
+        <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" className="size-16 rounded-2xl border border-line" />
         <h1 className="mt-6 text-[28px] leading-snug font-bold">절제를 홈 화면에<br />추가하고 시작</h1>
         <ol className="mt-8">
           {steps.map((s, i) => (

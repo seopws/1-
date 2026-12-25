@@ -179,7 +179,7 @@ export function Onboarding() {
     return (
       <main className="pt-safe pb-safe mx-auto flex min-h-dvh max-w-[430px] flex-col px-6">
         <div className="flex flex-1 flex-col justify-center">
-          <img src="/icons/icon-192.png" alt="" className="size-16 rounded-2xl border border-line" />
+          <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" className="size-16 rounded-2xl border border-line" />
           <h1 className="mt-6 text-[40px] leading-tight font-bold">절제</h1>
           <p className="mt-3 text-lg text-sub">14개월 동안 근육량과 체지방이<br />얼마나 변하는지 기록함</p>
           <ul className="mt-8 space-y-3 text-[15px]">

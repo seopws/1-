@@ -152,6 +152,9 @@ export interface SetPlan {
   rir?: number;
   startReps?: number;
   restSec: number;
+  weekType?: 'normal' | 'deload' | 'light' | 'test' | 'exam';
+  /** 기구가 없어 자동으로 바뀐 경우의 원래 종목 */
+  replaced?: string;
 }
 
 export interface WorkoutLog {
@@ -171,6 +174,8 @@ export interface WorkoutLog {
     plan?: SetPlan;
   }[];
   cardio?: { type: 'run' | 'stairs'; minutes: number; distanceKm?: number };
+  /** 추가: 지난 기록을 고치려고 다시 열었을 때의 원래 종료 시각 */
+  reopenedEnd?: string;
   updatedAt: string;
 }
 

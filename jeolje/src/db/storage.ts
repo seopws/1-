@@ -70,6 +70,15 @@ export async function saveMany<T extends TableName>(t: T, rows: Rows[T][]): Prom
   const updatedAt = isoLocal();
   await tableOf(t).bulkPut(rows.map((r) => ({ ...r, updatedAt })));
 }
+/** 저장된 최신 행을 읽어 고친다. 빠르게 연달아 눌러도 앞선 변경이 사라지지 않는다. */
+export async function patchRow<T extends TableName>(t: T, key: string, fn: (row: Rows[T]) => Rows[T] | undefined): Promise<Rows[T] | undefined> {
+  return db.transaction('rw', db.table(t), async () => {
+    const cur = await tableOf(t).get(key);
+    const next = cur && fn(cur);
+    if (next) await tableOf(t).put({ ...next, updatedAt: isoLocal() });
+    return next;
+  });
+}
 /** 삭제하고 되돌리기 함수를 돌려준다. */
 export async function remove<T extends TableName>(t: T, key: string): Promise<() => Promise<void>> {
   const old = await tableOf(t).get(key);

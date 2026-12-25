@@ -7,6 +7,9 @@ import { acceptBrowser, browserAccepted } from './db/storage';
 import { InstallGuide } from './screens/InstallGuide';
 import { Menu } from './screens/menu/Menu';
 import { Onboarding } from './screens/Onboarding';
+import { RecordScreen } from './screens/record/RecordScreen';
+import { WorkoutSummary } from './screens/workout/Summary';
+import { WorkoutScreen } from './screens/workout/WorkoutScreen';
 import { AppProvider } from './state/app';
 import { isIOS, isStandalone } from './state/platform';
 import { useRoute } from './state/router';
@@ -23,12 +26,16 @@ export function App() {
 }
 
 function Shell() {
-  const [tab = 'home', sub] = useRoute();
+  const [tab = 'home', sub, id] = useRoute();
+  if (tab === 'workout') return <main className="mx-auto min-h-dvh max-w-[430px] pt-[env(safe-area-inset-top)]"><WorkoutScreen /></main>;
   return (
     <div className="mx-auto min-h-dvh max-w-[430px] pt-[env(safe-area-inset-top)] pb-[calc(64px+env(safe-area-inset-bottom))]">
       <UpdatePrompt />
       <main>
-        {tab === 'menu' ? <Menu sub={sub} /> : <ScreenTitle title="홈" />}
+        {tab === 'menu' ? <Menu sub={sub} />
+          : tab === 'record' && sub === 'summary' && id ? <WorkoutSummary key={id} id={id} />
+            : tab === 'record' ? <RecordScreen area={sub} />
+              : <ScreenTitle title="홈" />}
       </main>
       <TabBar active={tab} />
     </div>

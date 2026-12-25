@@ -45,7 +45,7 @@ const D: Def[] = [
   ['machine_curl', '머신컬', ['biceps'], [], ['curl_machine'], 'total', 20, 2.5, ['겨드랑이를 패드에 붙이기', '위에서 1초 멈추기', '끝까지 펴기']],
   ['cable_pushdown', '케이블 푸시다운', ['triceps'], [], ['cable'], 'total', 20, 2.5, ['팔꿈치를 옆구리에 고정', '끝까지 밀어 1초', '가슴 높이까지만 올리기']],
   ['lying_triceps', '라잉 트라이셉스 익스텐션', ['triceps'], [], ['ez_bar', 'bench'], 'total', 20, 2.5, ['팔꿈치는 천장 방향', '이마 뒤쪽으로 내리기', '팔꿈치가 벌어지지 않게']],
-  ['hanging_leg_raise', '행잉 레그레이즈', ['abs'], [], ['pullup_bar'], 'bodyweight', 0, 1, ['골반을 말아 올리기', '몸이 흔들리지 않게', '내릴 때 천천히']],
+  ['hanging_leg_raise', '행잉 레그레이즈', ['abs'], [], ['pullup_bar'], 'bodyweight', 0, 0, ['골반을 말아 올리기', '몸이 흔들리지 않게', '내릴 때 천천히']],
 ];
 
 export const EXERCISES: Exercise[] = D.map(([id, name, direct, indirect, equipment, loadType, startKg, stepKg, cues]) => ({

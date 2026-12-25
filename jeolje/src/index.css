@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+
+@font-face { font-family: Pretendard; font-weight: 400; font-display: swap; src: url('pretendard/dist/web/static/woff2-subset/Pretendard-Regular.subset.woff2') format('woff2'); }
+@font-face { font-family: Pretendard; font-weight: 600; font-display: swap; src: url('pretendard/dist/web/static/woff2-subset/Pretendard-SemiBold.subset.woff2') format('woff2'); }
+@font-face { font-family: Pretendard; font-weight: 800; font-display: swap; src: url('pretendard/dist/web/static/woff2-subset/Pretendard-ExtraBold.subset.woff2') format('woff2'); }
+
+:root {
+  color-scheme: light;
+  --page: #f4f5f7;
+  --surface: #ffffff;
+  --ink: #14171b;
+  --sub: #59626d;
+  --line: #dde1e6;
+  --track: #e6e9ed;
+  --accent: #1e5fd0;
+  --accent-wash: #dbe7fb;
+  --on-accent: #ffffff;
+  --danger: #c2282b;
+  --danger-wash: #fbe9e9;
+  /* 하단 탭 높이. 화면 아래에 붙는 버튼은 이만큼 띄운다. */
+  --nav: calc(57px + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  :root { --nav: 0px; }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0f1114;
+    --surface: #191c21;
+    --ink: #f0f2f5;
+    --sub: #a3acb7;
+    --line: #2c323a;
+    --track: #2a3038;
+    --accent: #6ba3f5;
+    --accent-wash: #1f324f;
+    --on-accent: #0c1016;
+    --danger: #ff8a84;
+    --danger-wash: #3a2022;
+  }
+}
+
+@theme inline {
+  --font-sans: Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-line: var(--line);
+  --color-track: var(--track);
+  --color-accent: var(--accent);
+  --color-accent-wash: var(--accent-wash);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-danger-wash: var(--danger-wash);
+  --color-photo: #808080;
+  --text-sm: 15px;
+  --text-sm--line-height: 1.45;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  button, a, label, input, select { touch-action: manipulation; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: 0.45; }
+  input, select, textarea { font-size: 16px; }
+  input[type='number'] { appearance: textfield; }
+  input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  dialog { color: inherit; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+}
+
+@utility safe-top { padding-top: env(safe-area-inset-top); }
+@utility above-nav { bottom: var(--nav); }
+@utility safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+.gauge-fill { transition: width 700ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .gauge-fill { transition: none; }
+}

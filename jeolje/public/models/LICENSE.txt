@@ -1,0 +1,10 @@
+muscle_body.glb, muscle_body.shade.bin
+
+Z-Anatomy (CC BY-SA 4.0), BodyParts3D © DBCLS (CC BY-SA 2.1 JP), 부위별로 합치고 형태를 수정함
+
+원본: https://github.com/Z-Anatomy/Models-of-human-anatomy
+라이선스: https://creativecommons.org/licenses/by-sa/4.0/
+         https://creativecommons.org/licenses/by-sa/2.1/jp/
+
+두 파일을 고치거나 다시 배포할 때도 같은 조건(저작자 표시, 동일조건변경허락)을 따른다.
+muscle_body.shade.bin은 muscle_body.glb에서 계산한 음영 값이라 같은 라이선스를 따른다.

@@ -1,11 +1,24 @@
 /// <reference types="vitest/config" />
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
 
+/** 파일 내용이 바뀌면 주소도 바뀌게 한다. 캐시 우선으로 읽는 큰 파일이 옛 버전에 머물지 않는다. */
+const version = (file: string) => {
+  try { return createHash('sha1').update(readFileSync(new URL(`./public/${file}`, import.meta.url))).digest('hex').slice(0, 8); } catch { return '0'; }
+};
+/** 파일이 없을 때 index.html을 200으로 돌려주는 호스팅이 있다. 그 응답은 캐시하지 않는다. */
+const notHtml = {
+  cacheWillUpdate: async ({ response }: { response: Response }) =>
+    (response.status === 200 && !(response.headers.get('content-type') || '').includes('text/html') ? response : null),
+};
+
 export default defineConfig({
+  define: { __MODEL_V__: JSON.stringify(version('models/muscle_body.glb')), __FOODS_V__: JSON.stringify(version('data/foods.json')) },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [
     react(),
@@ -39,6 +52,8 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/models\//, /^\/data\//],
         cleanupOutdatedCaches: true,
+        // 첫 실행부터 페이지를 맡아야 그때 받은 3D 모델도 캐시에 남는다. 새 버전은 여전히 눌러야 적용된다.
+        clientsClaim: true,
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/models/'),
@@ -46,13 +61,13 @@ export default defineConfig({
             options: {
               cacheName: 'jeolje-models',
               expiration: { maxEntries: 4 },
-              cacheableResponse: { statuses: [200] },
+              plugins: [notHtml],
             },
           },
           {
             urlPattern: ({ url }) => /^\/data\/foods.*\.json$/.test(url.pathname),
             handler: 'CacheFirst',
-            options: { cacheName: 'jeolje-foods', expiration: { maxEntries: 40 }, cacheableResponse: { statuses: [200] } },
+            options: { cacheName: 'jeolje-foods', expiration: { maxEntries: 40 }, plugins: [notHtml] },
           },
         ],
       },

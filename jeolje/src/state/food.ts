@@ -9,7 +9,7 @@ let mfds: Promise<Food[] | null> | undefined;
 const opt = (v: number | null) => v ?? undefined;
 const toFood = (r: Row): Food => ({ id: `mfds-${r[0]}`, name: r[1], servingG: opt(r[2]), kcal: r[3], carbG: opt(r[4]), proteinG: opt(r[5]), fatG: opt(r[6]), source: 'mfds' });
 const getJson = async (f: string) => {
-  const r = await fetch(`${import.meta.env.BASE_URL}data/${f}`);
+  const r = await fetch(`${import.meta.env.BASE_URL}data/${f}?v=${__FOODS_V__}`);
   // 파일이 없을 때 index.html을 돌려주는 호스팅도 있어서 형식까지 확인한다.
   if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) return null;
   return r.json();

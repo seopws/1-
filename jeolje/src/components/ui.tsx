@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Minus, Plus, TriangleAlert, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { clearToast } from './toast';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'warn';
 const VARIANT: Record<Variant, string> = {
@@ -82,6 +83,7 @@ export function Sheet({ open, title, onClose, children, footer }: { open: boolea
   close.current = onClose;
   useEffect(() => {
     if (!open) return;
+    clearToast();
     const prev = document.activeElement as HTMLElement | null;
     ref.current?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close.current(); };

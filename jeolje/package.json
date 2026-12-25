@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "e2e": "node e2e/e2e.cjs",
     "convert:mfds": "node scripts/convert-mfds.mjs"
   },
   "dependencies": {

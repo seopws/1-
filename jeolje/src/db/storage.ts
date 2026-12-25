@@ -154,16 +154,19 @@ export async function seedCatalog() {
 }
 
 // ── 백업·초기화 ──────────────────────────────────────
-export interface Dump { profile?: Profile; settings?: AppSettings; tables: { [K in (typeof JSON_TABLES)[number]]?: Rows[K][] } }
+/** 3D 모델은 파일을 빼고 방향·방식·부위 위치만 백업한다. */
+export type ModelMeta = Omit<BodyModel, 'blob'>;
+export interface Dump { profile?: Profile; settings?: AppSettings; models?: ModelMeta[]; tables: { [K in (typeof JSON_TABLES)[number]]?: Rows[K][] } }
 export async function dumpJson(): Promise<Dump> {
   const tables: Record<string, unknown[]> = {};
   for (const t of JSON_TABLES) tables[t] = await getAll(t);
-  return { profile: await getProfile(), settings: await getSettings(), tables: tables as Dump['tables'] };
+  const models = (await getAll('models')).map(({ blob: _, ...m }): ModelMeta => m);
+  return { profile: await getProfile(), settings: await getSettings(), models, tables: tables as Dump['tables'] };
 }
 const newer = (a?: string, b?: string) => Date.parse(a ?? '') > Date.parse(b ?? '') || (!!a && !b);
 /** merge: 행마다 updatedAt이 최신인 쪽을 남긴다. replace: 전체를 바꾼다. */
 export async function loadJson(dump: Dump, mode: 'merge' | 'replace') {
-  await db.transaction('rw', [db.kv, ...JSON_TABLES.map((t) => db.table(t))], async () => {
+  await db.transaction('rw', [db.kv, db.table('models'), ...JSON_TABLES.map((t) => db.table(t))], async () => {
     for (const t of JSON_TABLES) {
       const rows = (dump.tables[t] ?? []) as Rows[typeof t][];
       const table = tableOf(t) as Table<Rows[typeof t], string>;
@@ -172,6 +175,11 @@ export async function loadJson(dump: Dump, mode: 'merge' | 'replace') {
         const cur = await table.get(keyOf(t, row));
         if (!cur || newer(row.updatedAt, cur.updatedAt)) await table.put(row);
       }
+    }
+    // 모델 파일은 이 기기에 있는 것을 그대로 두고 설정만 옮긴다. 파일이 없으면 빈 행으로 남겨 같은 파일을 다시 올리면 이어 쓴다.
+    for (const m of dump.models ?? []) {
+      const cur = await tableOf('models').get(m.id);
+      if (mode === 'replace' || !cur || newer(m.updatedAt, cur.updatedAt)) await tableOf('models').put({ ...m, blob: cur?.blob ?? new Blob([]) });
     }
     const curProfile = await db.kv.get('profile');
     if (dump.profile && (mode === 'replace' || !curProfile || newer(dump.profile.updatedAt, curProfile.updatedAt)))

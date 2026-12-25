@@ -6,7 +6,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import type { MuscleId } from '@/types';
 import { autoMode, meshToMuscle } from './anchors';
 
-export const DEFAULT_MODEL_URL = `${import.meta.env.BASE_URL}models/muscle_body.glb`;
+export const DEFAULT_MODEL_URL = `${import.meta.env.BASE_URL}models/muscle_body.glb?v=${__MODEL_V__}`;
 export type PartKind = 'muscle' | 'other' | 'still';
 export interface Part { name: string; kind: PartKind; muscle: MuscleId | null; geometry: BufferGeometry; map: Texture | null; normalMap: Texture | null; axis: Vector3; flat: Vector3; center: Vector3; side: 1 | -1 }
 export interface LoadedModel { parts: Part[]; auto: 'mesh' | 'anchor'; triangles: number; yawDeg: number; baked: boolean; sourceSize: Vector3; dispose: () => void }
@@ -25,7 +25,7 @@ export async function fetchDefault(): Promise<ArrayBuffer> {
 }
 async function fetchShade(glbBytes: number): Promise<Uint8Array | null> {
   try {
-    const r = await fetch(DEFAULT_MODEL_URL.replace(/\.glb$/, '.shade.bin'));
+    const r = await fetch(DEFAULT_MODEL_URL.replace(/\.glb/, '.shade.bin'));
     if (!r.ok) return null;
     const b = await r.arrayBuffer(); const v = new DataView(b);
     if (b.byteLength < 12 || String.fromCharCode(...new Uint8Array(b, 0, 4)) !== 'JSH1' || v.getUint32(4, true) !== glbBytes) return null;

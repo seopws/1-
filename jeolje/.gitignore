@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dev-dist/
+assets-src/
+*.local
+.vite/
+coverage/
+e2e/output/
+# 식약처 원본 CSV와 변환 결과(각자 변환)
+data-src/
+public/data/foods*.json

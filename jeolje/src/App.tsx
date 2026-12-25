@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { TabBar } from './components/TabBar';
 import { ToastHost } from './components/toast';
 import { ScreenTitle } from './components/ui';
@@ -13,6 +13,8 @@ import { WorkoutScreen } from './screens/workout/WorkoutScreen';
 import { AppProvider } from './state/app';
 import { isIOS, isStandalone } from './state/platform';
 import { useRoute } from './state/router';
+
+const StatsScreen = lazy(() => import('./screens/stats/StatsScreen'));
 
 export function App() {
   const [ok, setOk] = useState(() => !isIOS() || isStandalone() || browserAccepted());
@@ -35,7 +37,8 @@ function Shell() {
         {tab === 'menu' ? <Menu sub={sub} />
           : tab === 'record' && sub === 'summary' && id ? <WorkoutSummary key={id} id={id} />
             : tab === 'record' ? <RecordScreen area={sub} />
-              : <ScreenTitle title="홈" />}
+              : tab === 'stats' ? <Suspense fallback={<ScreenTitle title="통계" sub="몸 변화" />}><StatsScreen /></Suspense>
+                : <ScreenTitle title="홈" />}
       </main>
       <TabBar active={tab} />
     </div>

@@ -30,7 +30,7 @@ npm run e2e
 
 주소는 `https://seopws.github.io/1-/`이다. 빌드한 파일만 `gh-pages` 브랜치에 올린다.
 
-1. 처음 한 번: 저장소 Settings → Pages → Source를 `Deploy from a branch`, 브랜치를 `gh-pages`, 폴더를 `/ (root)`로 저장
+1. `gh-pages` 브랜치를 올리면 보통 저절로 켜진다. 주소가 열리지 않으면 저장소 Settings → Pages → Source를 `Deploy from a branch`, 브랜치를 `gh-pages`, 폴더를 `/ (root)`로 저장
 2. 고친 뒤 다시 올릴 때: `npm run publish:pages`(빌드하고 `gh-pages`에 푸시, bash 필요)
 
 저장소 이름을 바꾸면 주소도 바뀐다. `vite.config.ts`의 `/1-/`를 새 이름으로 고친다. 올리기 전에 확인하려면 `npm run build:pages && npm run preview:pages`를 쓴다.
